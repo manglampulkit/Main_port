@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: rajora-connect-api
+    runtime: node
+    rootDir: backend
+    plan: starter            # "free" works for a demo, but free instances sleep and drop WebSockets
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "2" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: MONGODB_URI, sync: false }
+      - { key: ORIGIN, sync: false }               # https://your-site.com
+      - { key: APP_URL, sync: false }              # https://your-site.com (used in email links)
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: MAIL_FROM, sync: false }            # Rajora Connect <no-reply@your-domain.com>
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+      - { key: AI_MODEL, value: claude-haiku-5-5 }
+      - { key: LIVEKIT_URL, sync: false }          # wss://YOUR-PROJECT.livekit.cloud
+      - { key: LIVEKIT_API_KEY, sync: false }
+      - { key: LIVEKIT_API_SECRET, sync: false }
+      - { key: ICE_SERVERS, sync: false }          # optional TURN for 1:1 calls

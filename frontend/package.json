@@ -1,0 +1,13 @@
+{
+  "name": "rajora-connect-web",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/game.test.mjs && node test/ui.test.mjs && node test/landing.test.mjs",
+    "dev": "node dev-server.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}

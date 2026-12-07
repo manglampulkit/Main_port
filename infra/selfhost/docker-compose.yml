@@ -1,0 +1,43 @@
+# Single-VPS deployment: MongoDB + API + LiveKit (group calls) + Caddy (HTTPS, static site, reverse proxy).
+# Usage: see DEPLOYMENT.md, Path B. Copy .env.example to .env first.
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes: [mongo:/data/db]
+  api:
+    build: ../../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://root:${MONGO_PASSWORD}@mongo:27017/rajora_connect?authSource=admin
+      ORIGIN: https://${DOMAIN}
+      APP_URL: https://${DOMAIN}
+      TRUST_PROXY: "1"
+      LIVEKIT_URL: wss://${LK_DOMAIN}
+    depends_on: [mongo]
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    network_mode: host            # WebRTC needs direct UDP/TCP ports
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes: [./livekit.yaml:/etc/livekit.yaml:ro]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN}", LK_DOMAIN: "${LK_DOMAIN}" }
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../frontend/public:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+volumes: { mongo: {}, caddy_data: {}, caddy_config: {} }
