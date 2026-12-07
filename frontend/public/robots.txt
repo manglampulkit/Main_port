@@ -1,4 +1,3 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /app/
-Sitemap: __SITE_URL__/sitemap.xml
+Allow: /
+Sitemap: https://pulkitmanglam.com/sitemap.xml

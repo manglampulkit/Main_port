@@ -1,5 +1,10 @@
 node_modules/
-public/config.js
-.vercel
-.github/
+backend/node_modules/
+frontend/node_modules/
+frontend/public/config.js
+frontend/.vercel/
 .env
+.env.*
+backend/.env
+backend/.env.*
+infra/selfhost/.env
